@@ -1,5 +1,3 @@
-
-
 <div align="center">
   <img src="https://demolab.com" alt="Typing SVG" />
 </div>
@@ -30,7 +28,7 @@
 
 ### 📊 Coding Metrics & Activity
 <div align="center">
-  <img src="./metrics/metrics.plugin.languages.indepth.svg" alt="Language Metrics" />
+  <img src="https://vercel.app" alt="GitHub Stats" />
 </div>
 
 ---
@@ -38,11 +36,10 @@
 ### 🎧 Coding Soundtrack & Vibes
 <div align="center">
   <a href="https://spotify.com">
-    <img src="https://YOUR_VERCEL_DOMAIN.vercel.app/api/orchestrator?background_type=blur_dark&border_color=ffffff" alt="Spotify Now Playing" />
+    <img src="https://shields.io" alt="Spotify Profile" />
   </a>
 </div>
 
 <p align="center">
-  🎵 <strong><a href="https://spotify.com">Vishnu Chaithanya AV on Spotify</a></strong> — <em>Vibing to <a href="https://spotify.com">Mouna Raagangal Pesudhe</a> & <a href="https://spotify.com">Mel Rep</a></em>
+  🎵 <em>Vibing to <a href="https://spotify.com">Mouna Raagangal Pesudhe</a> & <a href="https://spotify.com">Mel Rep</a> while prompting.</em>
 </p>
-
