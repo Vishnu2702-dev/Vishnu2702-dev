@@ -36,7 +36,7 @@
 ### 🎧 Coding Soundtrack & Vibes
 <div align="center">
   <a href="https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4?si=073b30ce9bb84fd0">
-    <img src="https://YOUR-VERCEL-APP.vercel.app/api" alt="Spotify Now Playing" />
+    <img src="./spotify.svg" alt="Spotify Now Playing" />
   </a>
 </div>
 </p>
