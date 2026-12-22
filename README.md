@@ -11,9 +11,11 @@
 ---
 
 ### ⚡ My Vibe Coding Stack
-![DeepSeek](https://shields.io)
-![Nemotron](https://shields.io)
-![Vibe Coding](https://shields.io)
+<div align="center">
+  <img src="https://shields.io" alt="DeepSeek Flash 1214" />
+  <img src="https://shields.io" alt="Nemotron 3.5 Super VL" />
+  <img src="https://shields.io" alt="Vibe Coding" />
+</div>
 
 ---
 
@@ -28,11 +30,19 @@
 
 ### 📊 Coding Metrics & Activity
 <div align="center">
-  <img src="https://githubusercontent.com" alt="Language Metrics" />
+  <img src="./metrics/metrics.plugin.languages.indepth.svg" alt="Language Metrics" />
 </div>
 
 ---
 
 ### 🎧 Coding Soundtrack & Vibes
-Prompting runs better on good music. Check out my playlists while browsing my work:
-* 🎵 **[Vishnu Chaithanya AV on Spotify](https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4?si=073b30ce9bb84fd0)** — *Currently vibing to [Mouna Raagangal Pesudhe](https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4) & [Mel Rep](https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4)*
+<div align="center">
+  <a href="https://spotify.com">
+    <img src="https://YOUR_VERCEL_DOMAIN.vercel.app/api/orchestrator?background_type=blur_dark&border_color=ffffff" alt="Spotify Now Playing" />
+  </a>
+</div>
+
+<p align="center">
+  🎵 <strong><a href="https://spotify.com">Vishnu Chaithanya AV on Spotify</a></strong> — <em>Vibing to <a href="https://spotify.com">Mouna Raagangal Pesudhe</a> & <a href="https://spotify.com">Mel Rep</a></em>
+</p>
+
