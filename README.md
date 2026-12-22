@@ -36,9 +36,9 @@
 ### 🎧 Coding Soundtrack & Vibes
 <div align="center">
   <a href="https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4?si=073b30ce9bb84fd0">
-    <img src="https://img.shields.io/badge/Spotify-1DB954?style=for-the-badge&logo=spotify&logoColor=white" alt="Spotify Profile" />
+    <img src="https://img.shields.io/badge/SPOTIFY%20%7C%20NOW%20VIBING-Mouna%20Raagangal%20Pesudhe%20%26%20Mel%20Rep-1DB954?style=for-the-badge&logo=spotify&logoColor=white" alt="Spotify Banner - Mouna Raagangal Pesudhe & Mel Rep" />
   </a>
 </div>
 <p align="center">
-  🎵 <em>Vibing to <a href="https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4?si=073b30ce9bb84fd0">Mouna Raagangal Pesudhe</a> & <a href="https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4?si=073b30ce9bb84fd0">Mel Rep</a> while prompting.</em>
+  🎵 <em>Click the banner to open my <a href="https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4?si=073b30ce9bb84fd0">Spotify profile</a>.</em>
 </p>
