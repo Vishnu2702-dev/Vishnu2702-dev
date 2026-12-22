@@ -36,7 +36,7 @@
 ### 🎧 Coding Soundtrack & Vibes
 <div align="center">
   <a href="https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4?si=073b30ce9bb84fd0">
-    <img src="./spotify.svg" alt="Spotify Now Playing" />
+    <img src="https://img.shields.io/badge/Listen%20on%20Spotify-1DB954?style=for-the-badge&logo=spotify&logoColor=white" alt="Spotify Profile" />
   </a>
 </div>
 </p>
