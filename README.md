@@ -22,7 +22,7 @@
 | Project | Status | Description |
 | :--- | :--- | :--- |
 | **Shree Handicrafts — POS System** | `Shipped (Private)` 🔒 | Full point-of-sale billing and inventory system built for real-world retail operations. *(Repo kept private for business privacy).* |
-| **HomeBuild Ledger** | `Just rolled out` 🚥 | Construction finance tracker built exclusively for homeowners. *[[Visit the Webapp](https://homebuild-ledger.netlify.app)* |
+| **HomeBuild Ledger** | `Just rolled out` 🚥 | Construction finance tracker built exclusively for homeowners. *[Visit the Webapp](https://homebuild-ledger.netlify.app)* |
 
 ---
 
