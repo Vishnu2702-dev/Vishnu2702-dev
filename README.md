@@ -130,7 +130,7 @@ I build things end-to-end — from bare-metal kernels booting in QEMU to calm, l
 
 <div align="center">
   <a href="https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4">
-    <img width="720" src="https://vishnu2702-dev.vercel.app/api/spotify" alt="Spotify — now playing" />
+    <img width="720" src="https://vishnu2702-dev.vercel.app/api/spotify?v=2" alt="Spotify — now playing" />
   </a>
   <br/>
   <sub>Updates about once a minute — rendered live from my Spotify account.</sub>
