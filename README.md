@@ -126,18 +126,6 @@ I build things end-to-end — from bare-metal kernels booting in QEMU to calm, l
 
 ---
 
-## 🎧 Now Playing — Live
-
-<div align="center">
-  <a href="https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4">
-    <img width="720" src="https://vishnu2702-dev.vercel.app/api/spotify?v=2" alt="Now playing — live from Last.fm" />
-  </a>
-  <br/>
-  <sub>Updates about once a minute — scrobbled live from Spotify via Last.fm.</sub>
-</div>
-
----
-
 <div align="center">
   <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:1DB954,50:70a5fd,100:bf91f3&height=130&section=footer&reversal=true" alt="" />
 </div>
