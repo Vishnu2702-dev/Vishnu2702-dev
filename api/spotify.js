@@ -1,125 +1,87 @@
 'use strict';
 
 /**
- * Live Spotify "now playing" card for the GitHub profile README.
+ * Live "now playing" card for the GitHub profile README, powered by Last.fm.
  *
  * Vercel serverless function: returns a self-contained SVG (album art is
  * embedded as a data URI, because SVGs rendered inside <img> cannot load
  * external resources). No dependencies beyond Node's built-in fetch.
  *
  * Required env vars (set in the Vercel project):
- *   SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN
- *
- * Refresh scopes needed on the token:
- *   user-read-currently-playing, user-read-recently-played
+ *   LASTFM_USERNAME, LASTFM_API_KEY
  */
 
-const TOKEN_URL = 'https://accounts.spotify.com/api/token';
-const API_BASE = 'https://api.spotify.com/v1';
+const LASTFM_ENDPOINT = 'https://ws.audioscrobbler.com/2.0/';
+const PLACEHOLDER_ART_HASH = '2a96cbd8b46e442fc41c2b86b821562f';
 
 const W = 720;
 const H = 168;
 
 // ---------------------------------------------------------------------------
-// Spotify API
+// Last.fm API
 // ---------------------------------------------------------------------------
 
-let tokenCache = { value: null, expiresAt: 0 };
+function textOf(value) {
+  if (value == null) return '';
+  if (typeof value === 'string') return value;
+  return value['#text'] || value.name || '';
+}
 
-async function getAccessToken(env, force = false) {
-  if (!force && tokenCache.value && Date.now() < tokenCache.expiresAt - 60_000) {
-    return tokenCache.value;
+function isNowPlaying(item) {
+  const attr = item && item['@attr'];
+  return Boolean(attr && (attr.nowplaying === 'true' || attr.nowplaying === true));
+}
+
+function normalizeTrack(item, playing) {
+  const imageSizes = { small: 34, medium: 64, large: 174, extralarge: 300, mega: 600 };
+  const images = (Array.isArray(item.image) ? item.image : [])
+    .map((img) => ({
+      url: (typeof img['#text'] === 'string' ? img['#text'] : '').replace(/^http:\/\//, 'https://'),
+      width: imageSizes[img.size] || 0,
+    }))
+    .filter((img) => img.url && !img.url.includes(PLACEHOLDER_ART_HASH));
+
+  let playedAt = null;
+  if (!playing && item.date && item.date.uts) {
+    const ms = Number(item.date.uts) * 1000;
+    if (Number.isFinite(ms) && ms > 0) playedAt = new Date(ms).toISOString();
   }
-  const basic = Buffer.from(
-    `${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`
-  ).toString('base64');
-
-  const res = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Basic ${basic}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: new URLSearchParams({
-      grant_type: 'refresh_token',
-      refresh_token: env.SPOTIFY_REFRESH_TOKEN,
-    }),
-    signal: AbortSignal.timeout(6000),
-  });
-
-  if (!res.ok) throw new Error(`Spotify token request failed (${res.status})`);
-  const json = await res.json();
-  tokenCache = {
-    value: json.access_token,
-    expiresAt: Date.now() + (json.expires_in || 3600) * 1000,
-  };
-  return tokenCache.value;
-}
-
-function spotifyGet(path, token) {
-  return fetch(`${API_BASE}${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
-    signal: AbortSignal.timeout(6000),
-  });
-}
-
-function normalizeItem(item, { progressMs = null, isPlaying = false, playedAt = null } = {}) {
-  if (!item) return null;
-  const isEpisode = item.type === 'episode';
-  const images = isEpisode
-    ? (item.images && item.images.length ? item.images : item.show && item.show.images) || []
-    : (item.album && item.album.images) || [];
 
   return {
     title: item.name || 'Unknown title',
-    artists: isEpisode
-      ? (item.show && (item.show.publisher || item.show.name)) || 'Podcast'
-      : (item.artists || []).map((a) => a.name).join(', ') || 'Unknown artist',
+    artists: textOf(item.artist) || 'Unknown artist',
+    album: textOf(item.album),
     images,
-    url: (item.external_urls && item.external_urls.spotify) || null,
-    durationMs: typeof item.duration_ms === 'number' ? item.duration_ms : null,
-    progressMs: typeof progressMs === 'number' ? progressMs : null,
-    isPlaying: Boolean(isPlaying),
-    playedAt: playedAt || null,
+    url: item.url || null,
+    isPlaying: Boolean(playing),
+    playedAt,
   };
 }
 
 async function fetchNowPlaying(env) {
-  let token = await getAccessToken(env);
+  const url = new URL(LASTFM_ENDPOINT);
+  url.searchParams.set('method', 'user.getrecenttracks');
+  url.searchParams.set('user', env.LASTFM_USERNAME);
+  url.searchParams.set('api_key', env.LASTFM_API_KEY);
+  url.searchParams.set('format', 'json');
+  url.searchParams.set('limit', '2');
 
-  const get = async (path) => {
-    let res = await spotifyGet(path, token);
-    if (res.status === 401) {
-      // Access token expired early or was revoked: refresh once and retry.
-      token = await getAccessToken(env, true);
-      res = await spotifyGet(path, token);
-    }
-    return res;
-  };
-
-  // 1. Currently playing (also returns a paused track when there is one).
-  const current = await get('/me/player/currently-playing');
-  if (current.status === 200) {
-    const data = await current.json().catch(() => null);
-    if (data && data.item) {
-      return normalizeItem(data.item, {
-        progressMs: data.progress_ms,
-        isPlaying: data.is_playing,
-      });
-    }
+  const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json || json.error) {
+    throw new Error(
+      `Last.fm request failed (${res.status}${json && json.message ? `: ${json.message}` : ''})`
+    );
   }
 
-  // 2. Nothing active: fall back to the most recently played track.
-  const recent = await get('/me/player/recently-played?limit=1');
-  if (recent.ok) {
-    const data = await recent.json().catch(() => null);
-    const entry = data && data.items && data.items[0];
-    if (entry && entry.track) {
-      return normalizeItem(entry.track, { playedAt: entry.played_at || null });
-    }
-  }
+  const raw = json.recenttracks && json.recenttracks.track;
+  const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  if (!list.length) return null;
 
-  return null;
+  // While a track is playing, Last.fm includes it (nowplaying="true") plus
+  // the previous scrobble, so prefer the now-playing entry explicitly.
+  const current = list.find(isNowPlaying);
+  return normalizeTrack(current || list[0], Boolean(current));
 }
 
 function pickImage(images) {
@@ -196,13 +158,6 @@ function fitText(value, fontSize, maxWidth, bold = false) {
   return out.join('').trimEnd() + '…';
 }
 
-function fmtTime(ms) {
-  const total = Math.max(0, Math.round((Number(ms) || 0) / 1000));
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${m}:${String(s).padStart(2, '0')}`;
-}
-
 function relTime(iso) {
   if (!iso) return 'recently';
   const then = Date.parse(iso);
@@ -217,20 +172,20 @@ function relTime(iso) {
   return `${days}d ago`;
 }
 
-function equalizer(playing, paused) {
-  if (!playing && !paused) return '';
+function equalizer(playing, recent) {
+  if (!playing && !recent) return '';
   const colors = ['#1DB954', '#1ED760', '#38bdae', '#70a5fd', '#1DB954'];
 
   if (!playing) {
-    // Static, dimmed bars while paused.
+    // Static, dimmed bars when showing the last played track.
     const bars = [7, 11, 6, 10, 5]
       .map((h, i) => `<rect x="${i * 9}" y="${-h}" width="4" height="${h}" rx="2" fill="#5b6080"/>`)
       .join('');
     return `<g transform="translate(668,46)" aria-hidden="true">${bars}</g>`;
   }
 
-  // Animated bars: initial height is already a varied bar so the static
-  // frame still reads as an equalizer if SMIL animation is not running.
+  // Animated bars: initial height is already varied so the static frame still
+  // reads as an equalizer if SMIL animation is not running.
   const heights = [7, 13, 8, 14, 6];
   const bars = heights
     .map((h, i) => {
@@ -252,8 +207,7 @@ function equalizer(playing, paused) {
 function renderCard(track, options = {}) {
   const errorKind = options.error || null; // 'unconfigured' | 'unavailable' | null
   const playing = Boolean(track && track.isPlaying);
-  const paused = Boolean(track && !playing && track.progressMs != null);
-  const recent = Boolean(track && !playing && track.progressMs == null);
+  const recent = Boolean(track && !playing);
   const art = track && track.art ? track.art : null;
 
   let statusLabel;
@@ -262,26 +216,26 @@ function renderCard(track, options = {}) {
   let artist;
 
   if (errorKind === 'unconfigured') {
-    statusLabel = 'SPOTIFY · SETUP PENDING';
+    statusLabel = 'LAST.FM · SETUP PENDING';
     dotColor = '#f5c451';
-    title = 'Spotify is warming up';
-    artist = 'Add the Spotify keys in Vercel to go live';
-  } else if (errorKind === 'unavailable' || !track) {
-    statusLabel = errorKind ? 'SPOTIFY · OFFLINE' : 'NOT PLAYING';
+    title = 'Last.fm is warming up';
+    artist = 'Add LASTFM_USERNAME + LASTFM_API_KEY in Vercel';
+  } else if (errorKind === 'unavailable') {
+    statusLabel = 'LAST.FM · OFFLINE';
     dotColor = '#8a8fa8';
-    title = errorKind ? 'Spotify is taking a break' : 'Nothing playing right now';
-    artist = errorKind
-      ? 'The live card will be back shortly'
-      : 'Live from Spotify · updates about once a minute';
+    title = 'Last.fm is taking a break';
+    artist = 'The live card will be back shortly';
+  } else if (!track) {
+    statusLabel = 'NOT PLAYING';
+    dotColor = '#8a8fa8';
+    title = 'Nothing playing right now';
+    artist = 'Live from Last.fm · updates about once a minute';
   } else {
     title = fitText(track.title, 25, 524, true);
     artist = fitText(track.artists, 15.5, 524, false);
     if (playing) {
       statusLabel = 'NOW PLAYING';
       dotColor = '#1DB954';
-    } else if (paused) {
-      statusLabel = 'PAUSED';
-      dotColor = '#f5c451';
     } else {
       statusLabel = `LAST PLAYED · ${relTime(track.playedAt).toUpperCase()}`;
       dotColor = '#8a8fa8';
@@ -290,41 +244,17 @@ function renderCard(track, options = {}) {
 
   const statusColor = playing ? '#1DB954' : dotColor;
 
-  // Progress bar
-  const barX = 164;
-  const barY = 119;
-  const barW = 528;
-  const barH = 6;
-  let barFill = '';
-  let elapsedLabel = '';
-  let durationLabel = '';
+  // Subtle activity line above the footer row.
+  const pulse = playing
+    ? `<rect y="117" width="104" height="3" rx="1.5" fill="url(#accent)" opacity="0.95"><animate attributeName="x" values="164;588;164" dur="3.4s" repeatCount="indefinite"/></rect>`
+    : '';
 
-  if (track && track.durationMs && (playing || paused)) {
-    const frac = Math.max(0, Math.min(1, (track.progressMs || 0) / track.durationMs));
-    const fillW = frac > 0 ? Math.max(barH, Math.round(barW * frac)) : 0;
-    const remainingSec = Math.max(1, (track.durationMs - (track.progressMs || 0)) / 1000);
-    const animate = playing
-      ? `<animate attributeName="width" from="${fillW}" to="${barW}" dur="${remainingSec.toFixed(
-          1
-        )}s" fill="freeze"/>`
-      : '';
-    if (fillW > 0) {
-      barFill = `<rect x="${barX}" y="${barY}" width="${fillW}" height="${barH}" rx="${barH / 2}" fill="url(#accent)">${animate}</rect>`;
-    }
-    elapsedLabel = `<text x="${barX}" y="142" font-size="11" fill="#8a8fa8">${esc(
-      fmtTime(track.progressMs)
-    )}</text>`;
-    durationLabel = `<text x="${barX + barW}" y="142" text-anchor="end" font-size="11" fill="#8a8fa8">${esc(
-      fmtTime(track.durationMs)
-    )}</text>`;
-  } else if (recent) {
-    elapsedLabel = `<text x="${barX}" y="142" font-size="11" fill="#8a8fa8">Last played ${esc(
-      relTime(track.playedAt)
-    )}</text>`;
-    if (track.durationMs) {
-      durationLabel = `<text x="${barX + barW}" y="142" text-anchor="end" font-size="11" fill="#8a8fa8">${esc(
-        fmtTime(track.durationMs)
-      )}</text>`;
+  let footerLeft = '';
+  let footerRight = 'last.fm';
+  if (track) {
+    footerRight = 'via Last.fm';
+    if (track.album) {
+      footerLeft = `Album · ${fitText(track.album, 12.5, 380)}`;
     }
   }
 
@@ -389,7 +319,7 @@ function renderCard(track, options = {}) {
   <text x="180" y="43" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="${statusColor}">${esc(
     statusLabel
   )}</text>
-  ${equalizer(playing, paused)}
+  ${equalizer(playing, recent)}
 
   <!-- Track info -->
   <text x="164" y="74" font-size="25" font-weight="700" fill="#ffffff" letter-spacing="-0.2">${esc(
@@ -397,11 +327,11 @@ function renderCard(track, options = {}) {
   )}</text>
   <text x="164" y="100" font-size="15.5" fill="#b7bcd4">${esc(artist)}</text>
 
-  <!-- Progress -->
-  <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="${barH / 2}" fill="#ffffff" fill-opacity="0.12"/>
-  ${barFill}
-  ${elapsedLabel}
-  ${durationLabel}
+  <!-- Activity line + footer -->
+  <rect x="164" y="117" width="528" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.10"/>
+  ${pulse}
+  <text x="164" y="137" font-size="12.5" fill="#8a8fa8">${esc(footerLeft)}</text>
+  <text x="692" y="137" text-anchor="end" font-size="12.5" fill="#8a8fa8">${esc(footerRight)}</text>
 </svg>
 `;
 }
@@ -410,18 +340,12 @@ function renderCard(track, options = {}) {
 // HTTP handler
 // ---------------------------------------------------------------------------
 
-function clampCache(res, value) {
-  res.setHeader('Cache-Control', value);
-}
-
 module.exports = async function handler(req, res) {
   const env = process.env;
   const query = (req && req.query) || {};
   const wantsJson = query.format === 'json';
 
-  const configured = Boolean(
-    env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET && env.SPOTIFY_REFRESH_TOKEN
-  );
+  const configured = Boolean(env.LASTFM_USERNAME && env.LASTFM_API_KEY);
 
   try {
     let track = null;
@@ -436,7 +360,7 @@ module.exports = async function handler(req, res) {
     if (wantsJson) {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      clampCache(res, 'no-store');
+      res.setHeader('Cache-Control', 'no-store');
       res.end(
         JSON.stringify({
           configured,
@@ -444,10 +368,9 @@ module.exports = async function handler(req, res) {
             ? {
                 title: track.title,
                 artists: track.artists,
+                album: track.album,
                 url: track.url,
                 isPlaying: track.isPlaying,
-                progressMs: track.progressMs,
-                durationMs: track.durationMs,
                 playedAt: track.playedAt,
                 hasArt: Boolean(track.art),
               }
@@ -460,24 +383,24 @@ module.exports = async function handler(req, res) {
     res.statusCode = 200;
     res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
     if (!configured) {
-      clampCache(res, 'public, max-age=30, s-maxage=30, stale-while-revalidate=30');
+      res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=30, stale-while-revalidate=30');
       res.end(renderCard(null, { error: 'unconfigured' }));
       return;
     }
 
-    clampCache(res, 'public, max-age=45, s-maxage=45, stale-while-revalidate=45');
+    res.setHeader('Cache-Control', 'public, max-age=45, s-maxage=45, stale-while-revalidate=45');
     res.end(renderCard(track));
   } catch (err) {
     if (wantsJson) {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      clampCache(res, 'no-store');
+      res.setHeader('Cache-Control', 'no-store');
       res.end(JSON.stringify({ configured, error: String((err && err.message) || err) }));
       return;
     }
     res.statusCode = 200;
     res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
-    clampCache(res, 'no-store');
+    res.setHeader('Cache-Control', 'no-store');
     res.end(renderCard(null, { error: configured ? 'unavailable' : 'unconfigured' }));
   }
 };

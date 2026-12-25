@@ -126,14 +126,14 @@ I build things end-to-end — from bare-metal kernels booting in QEMU to calm, l
 
 ---
 
-## 🎧 Live from Spotify
+## 🎧 Now Playing — Live
 
 <div align="center">
   <a href="https://open.spotify.com/user/31vvqkmzp7qpurcidwuwrq4k36w4">
-    <img width="720" src="https://vishnu2702-dev.vercel.app/api/spotify?v=2" alt="Spotify — now playing" />
+    <img width="720" src="https://vishnu2702-dev.vercel.app/api/spotify?v=2" alt="Now playing — live from Last.fm" />
   </a>
   <br/>
-  <sub>Updates about once a minute — rendered live from my Spotify account.</sub>
+  <sub>Updates about once a minute — scrobbled live from Spotify via Last.fm.</sub>
 </div>
 
 ---
