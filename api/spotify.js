@@ -272,7 +272,7 @@ function renderCard(track, options = {}) {
     title = errorKind ? 'Spotify is taking a break' : 'Nothing playing right now';
     artist = errorKind
       ? 'The live card will be back shortly'
-      : 'Press play — this card refreshes about every minute';
+      : 'Live from Spotify · updates about once a minute';
   } else {
     title = fitText(track.title, 25, 524, true);
     artist = fitText(track.artists, 15.5, 524, false);
@@ -460,12 +460,12 @@ module.exports = async function handler(req, res) {
     res.statusCode = 200;
     res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
     if (!configured) {
-      clampCache(res, 'public, s-maxage=30, stale-while-revalidate=30');
+      clampCache(res, 'public, max-age=30, s-maxage=30, stale-while-revalidate=30');
       res.end(renderCard(null, { error: 'unconfigured' }));
       return;
     }
 
-    clampCache(res, 'public, s-maxage=45, stale-while-revalidate=45');
+    clampCache(res, 'public, max-age=45, s-maxage=45, stale-while-revalidate=45');
     res.end(renderCard(track));
   } catch (err) {
     if (wantsJson) {
