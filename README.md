@@ -49,7 +49,7 @@ I'm a vibe coder: I don't claim to know every language by heart — I direct AI,
 - 🧠 **What it is:** a host-simulated flight-OS research baseline that boots a verified ELF image with `qemu-system-sparc -M leon3_generic`.
 - ✅ **Verified path:** SHA-256 checked release bundle and Python tooling; QEMU development checks are tracked separately from the normative requirement register.
 - ⚠️ **Scope:** not a GR740/LEON4 port, not pre-emptive, not secure boot, not flight software. Never load it on spacecraft hardware or use it to control payloads, actuators or RF.
-- 🔗 **[Explore the repository »](https://github.com/Vishnu2702-dev/R-FOS-private)**
+- 🔗 **[Explore the repository »](https://github.com/Vishnu2702-dev/TN-Watch-1)**
 
 ### 🏠 HomeBuild Ledger
 
