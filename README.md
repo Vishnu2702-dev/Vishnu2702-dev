@@ -1,8 +1,8 @@
 <!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
 <div align="center">
-  <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:1DB954,50:70a5fd,100:bf91f3&height=210&section=header&text=A%20V%20Vishnu%20Chaithanya&fontSize=42&fontColor=ffffff&fontAlignY=36&desc=Full-stack%20builder%20%C2%B7%20Systems%20tinkerer%20%C2%B7%20Vibe%20coder&descAlignY=57&descSize=17&animation=fadeIn" alt="A V Vishnu Chaithanya" />
+  <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:1DB954,50:70a5fd,100:bf91f3&height=210&section=header&text=A%20V%20Vishnu%20Chaithanya&fontSize=42&fontColor=ffffff&fontAlignY=36&desc=Vibe%20coder%20%C2%B7%20AI-assisted%20builder%20%C2%B7%20Shipping%20real%20projects&descAlignY=57&descSize=17&animation=fadeIn" alt="A V Vishnu Chaithanya" />
   <br/><br/>
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=21&pause=1200&color=70A5FD&center=true&vCenter=true&width=620&lines=Hi+there%2C+I'm+Vishnu+%F0%9F%91%8B;C+%C2%B7+Python+%C2%B7+JavaScript+%C2%B7+Assembly;Turning+prompts+into+shipped+software;Shipping+to+late-night+Tamil+melodies+%F0%9F%8E%A7" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=21&pause=1200&color=70A5FD&center=true&vCenter=true&width=620&lines=Hi+there%2C+I'm+Vishnu+%F0%9F%91%8B;Vibe+coder+%E2%80%94+prompt%2C+test%2C+iterate;Shipped%3A+R-FOS+%C2%B7+HomeBuild+Ledger;Late-night+Tamil+melodies+%F0%9F%8E%A7" alt="Typing SVG" />
   <br/><br/>
   <a href="https://github.com/Vishnu2702-dev?tab=followers"><img src="https://img.shields.io/github/followers/Vishnu2702-dev?label=Followers&style=for-the-badge&color=70a5fd&logo=github&logoColor=white" alt="GitHub followers" /></a>
   <img src="https://komarev.com/ghpvc/?username=Vishnu2702-dev&label=Profile%20Views&style=for-the-badge&color=1DB954" alt="Profile views" />
@@ -16,18 +16,19 @@
 ```ts
 const vishnu = {
   name: "A V Vishnu Chaithanya",
-  roles: ["Full-Stack Developer", "Embedded Systems Explorer", "Vibe Coder"],
+  style: "Vibe coder — AI is my pair programmer",
+  howIWork: ["Describe the goal", "Prompt & iterate with AI", "Test, verify, ship"],
   currentlyBuilding: [
     "R-FOS — cooperative LEON3/SPARC V8 self-test on QEMU",
     "HomeBuild Ledger — calm finance tracker for homeowners",
   ],
-  languages: ["C", "Python", "JavaScript", "Assembly"],
+  builtWith: ["C", "Python", "JavaScript", "Assembly", "HTML/CSS", "Supabase"],
   philosophy: "Turn prompts into shipped software — then verify it honestly.",
   soundtrack: "Late-night Tamil melodies 🎧",
 };
 ```
 
-I build things end-to-end — from bare-metal kernels booting in QEMU to calm, local-first web apps that real people use.
+I'm a vibe coder: I don't claim to know every language by heart — I direct AI, test what it builds, and keep iterating until it actually ships.
 
 ---
 
@@ -73,11 +74,11 @@ I build things end-to-end — from bare-metal kernels booting in QEMU to calm, l
 
 ---
 
-## ⚡ Tech Stack
+## 🧰 What I Build With
 
 <div align="center">
 
-**Languages**
+**Languages used in my projects**
 
 <img src="https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white" alt="C" />
 <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
@@ -97,7 +98,6 @@ I build things end-to-end — from bare-metal kernels booting in QEMU to calm, l
 **Web, Cloud & Tooling**
 
 <img src="https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
-<img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
 <img src="https://img.shields.io/badge/Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Netlify" />
 <img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Git" />
 <img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions" />
@@ -109,6 +109,8 @@ I build things end-to-end — from bare-metal kernels booting in QEMU to calm, l
 <img src="https://img.shields.io/badge/Vibe%20Coding-6E40C9?style=for-the-badge" alt="Vibe Coding" />
 
 </div>
+
+*Used in the projects above — built with AI assistance, not claimed as expert-level mastery.*
 
 ---
 
