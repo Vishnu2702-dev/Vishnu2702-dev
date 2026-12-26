@@ -14,7 +14,7 @@
 ## 🧑‍💻 About Me
 
 ```ts
-const vishnu = {
+const VC {
   name: "A V Vishnu Chaithanya",
   style: "Vibe coder — AI is my pair programmer",
   howIWork: ["Describe the goal", "Prompt & iterate with AI", "Test, verify, ship"],
